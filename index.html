@@ -91,7 +91,7 @@ svg{display:block}
 #btnMute{margin-left:auto}
 .hud-btn:active{transform:scale(.88)}
 /* SECTION: playfield */
-#playfield{position:relative;flex:1;min-height:0;min-width:0}
+#playfield{position:relative;flex:1;min-height:0;min-width:0;touch-action:none}
 #imgWrap{
   position:absolute;left:50%;transform:translateX(-50%);bottom:4px;
   border:5px solid #2a4788;border-radius:22px;overflow:hidden;
@@ -198,8 +198,8 @@ svg{display:block}
 .tool.locked .t-lock{display:block}
 .tool.new-unlock{animation:unlockGlow 1.2s}
 @keyframes unlockGlow{0%{box-shadow:0 0 0 rgba(255,215,106,0)}40%{box-shadow:0 0 20px rgba(255,215,106,.95)}100%{box-shadow:0 0 0 rgba(255,215,106,0)}}
-.drag-ghost{position:fixed;z-index:99;pointer-events:none;width:44px;height:44px;
-  transform:translate(-50%,-60%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.drag-ghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;width:44px;height:44px;
+  will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 /* SECTION: floats & banner */
 .float{
   position:fixed;z-index:98;pointer-events:none;font-weight:900;font-size:calc(var(--u)*18);
@@ -502,7 +502,7 @@ svg{display:block}
         <div class="help-row"><svg><use href="#i-cancel"/></svg><div class="ht"><b>假消息单</b><p>粉色边框是陷阱：内幕消息必涨等，照做违规；拖入撤单才是正解。</p></div></div>
         <div class="help-row"><svg><use href="#i-warn"/></svg><div class="ht"><b>行情突变单</b><p>红色边框闪崩单，倒计时只有基础六成，必须立即平仓。</p></div></div>
         <div class="help-row"><svg><use href="#i-lev"/></svg><div class="ht"><b>局内杠杆</b><p>把杠杆拖到持单订单：1x→2x→5x，得分×倍数、剩余时间÷倍数。</p></div></div>
-        <div class="help-row"><svg><use href="#i-warn"/></svg><div class="ht"><b>爆仓条</b><p>加杠杆积累爆仓条，随时间缓慢回落；满100%回1命（最多3命），溢出作废。</p></div></div>
+        <div class="help-row"><svg><use href="#i-warn"/></svg><div class="ht"><b>爆仓条</b><p>加杠杆积累爆仓条（只有这部分随时间回落），每完成1单再+2%（不回落）；满100%清零、溢出作废并结算：回1命（最多3命），并按难度杠杆额外加1000/3000/5000分。</p></div></div>
         <div class="help-row"><svg><use href="#i-up"/></svg><div class="ht"><b>阶段解锁</b><p>按分数升4阶段：工具3→5→7→9个，发单更快、倒计时更短。</p></div></div>
         <div class="help-row"><svg><use href="#i-lev"/></svg><div class="ht"><b>难度杠杆</b><p>首页选×1/×2/×3：真实分=基础分×倍数，真实倒计时=基础÷倍数。</p></div></div>
         <div class="help-row"><svg><use href="#i-clock"/></svg><div class="ht"><b>基础倒计时</b><p>单图标基础15秒，随阶段14/13/12秒，再除以难度倍数。</p></div></div>
@@ -620,6 +620,8 @@ const TAIL=[20,6,28,6,20];
 const KEY_SCREEN={q:0,w:1,e:2,r:3,t:4};
 const RING_C=100.53;
 const REVIVE_SECONDS=10;
+/* 爆仓条满额加分：按首页难度杠杆 ×1/×2/×3 分别加 1000/3000/5000 分（回命机制照旧保留） */
+const BURST_BONUS={1:1000,2:3000,3:5000};
 const AUDIO_DATA={
   punch:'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HISfh5TjRGHK3JDcXvHQHf/7UsSVgAZAW0OshGPwuAul9bCMvBzRHF5BkBsXBI4ZjQnBJj1kh04pQiOn5bq427obQXUfKOmouESqWqIiilSkyLUNiKe7JwWtt8VlesuTAlGbkZFHwZgzX6eFZiU2Bn6rRikERHd3do22uklAEJ4KT4SDKCltxfIiYnb6XtR5xjb/w+sdJw+1ujyun9/t19ujpavJa0/bQAAGm1HGm01DaBZ3MPgC86RAglK5lr9RUO8ELzSyp8xB19wk1RbHNhZAtQ1KkCBE6cUhNGQvC7Wp//tSxMOABfAJM+2kICCngSW1tgwE8p2e3s3GmDDBm0vYaNkjKe4xLbzH19aPmdDmb2vNRIRiJA3uQyTrNh9iJ1TYdSvuYcdbfsYZp5XjM5sd3dOkWeNO3weSsxAq+9dPu6+Oom1lIpIGj7UKFkv//+21skoQyjARGSXqc+cHqexe9xm77tz+4/mfvZ//931f/2f//d1gAKhK5opK5tC/x0FAEEBAAB1UxoyDydW8LOBxAHJMpem0ueFmw4C18qpCkEAzqCRVsZlMtgbmAbDgYYL/+1LE9IAIaA0hrrzAIfK1IBX9DBFJOOAWQQ0cYBPQRCA5NArRExZw9cagyAjwcsP4A0oG+gQCFyFebm6DMmJ+D0hZ4sAgqL7+q6dibLxMlA8TxR/tv9ZqZGRueMUDf/cbLCQFmhIj9A1PS8FTIVBERgVh7///i4CqTEFNRTQuMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqVvzPat/oklppGfRoBI4SASTmnEktNIz6kijhxIKgsP/7UsTygAaUC0PsMEAyOzQg9eyYEDSw0W9YKlgaWDQdBU6DIKlgaKg0eErgZ//gqdBp4mBoqGlAq4RPFv+GlHoNHgVOiEFVB0rVTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxO6ABSwNQ7WBADJ7naX/MzAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEy4PKZHiqPAMAAAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',
   coin:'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Wc+n6Waf9KlKkAAAAff/vvO8/D+51JW7AXAzsKsygWGg//tSxLiACZxjPaD0adEODGg8HlVa8AATGDuJebn3ZRh/hBmBkBAYBYApbRMddjkQ/Y7/KOKuMrcOAAlUBoZBzMDyGs32hARkDAZAJSoZY1NsyIUm////xH336mXZbmVZWexURytTE/9Nevsmdadd9YZi0uWYcZcACkbvZlAsTiwTcJxZZ1Q2eIl1UAI2Ff7vrRCCTnPCVsgh7P830MjxdSH6TPBNP+6qjMGjsET1BoZGfv7tW76un//69zPXY9oshn6Id1QzAAAAzazb4vbWvT7/+1LEzgAJKSND4O6q0QUK57QeVVrzaASApEahkGKgkHLFMkogMllmn7+f///+di7E0TyFjFkxamZACflOhH3UFnr85///TzN9/pt+9tGnRYBQACAAwQGAwGnJP0nGCBBi0hnx3xEFJBJGMNzS2BlUbkCYBEb0YcNUZTmadyOcuB+APrMqBdMGBxMoiTIhO55iaA5joIQMBsw2DgwmE8xIDnwSD5qc4JjyEoOBswoDwwrjwwzBAwOBAwsGcxkD0mAn+f/mNIhkQVq4AQJtDMCQYP/7UsTmgAd4V0Pg7orSLCRiMb8J6MDQAY8ypiW////CH7fy/sDSqGpdWpv7/7//t9/P/tCI8DRDmfUe0vkFW77y1ir9jqWPoXLxV2oAB3bdUUilyyJMBQAvCoIuIg0aKgjGciCDUSVJWAGACRCEB4nQmMRWEJSmJRkfelJIkxnIknoCCobErvrOiV2PBX/yx7luo9xF/iLz33/iJUxBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxOEAB3BXQeDqitEkiyc+n7ACVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LE/IAXALsfWa6AAT4MYU+SwAJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsShg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
@@ -639,9 +641,11 @@ const screens=bubbleEls.map((el,i)=>({
   body:el.querySelector('.b-body'),chips:el.querySelector('.b-chips'),tail:el.querySelector('.b-tail'),
   glow:glowEls[i]
 }));
-let state='start',score=0,lives=3,stage=0,burst=0,spawnT=600,runSec=0;
+let state='start',score=0,lives=3,stage=0,burstLev=0,burstOrder=0,spawnT=600,runSec=0;
 let doneCount=0,maxMult=1,selected=null,curMood='calm',lastBurst=false;
 let DIFF=1,reviveUsed=false,revT=0,revReady=false;
+/* 闪电条 = 局内杠杆累积（会随时间回落）+ 完成订单累积（每完成1单 +2%，不回落） */
+function burstTotal(){return burstLev+burstOrder;}
 let saveAcc=0;
 let muted=false,curName='玩家1',players={};
 try{
@@ -683,6 +687,8 @@ function rankedPlayers(){
     .sort((a,b)=>cmpRun(players[a].best,players[b].best));
 }
 let imgRect={left:0,top:0,width:0,height:0};
+/* #playfield 的视口矩形（每次命中测试都重新取，仅作为最近一次命中时的快照暴露出去） */
+let pfRect={left:0,top:0,width:0,height:0};
 let chipPx=42;
 function setChipSize(s){
   const slotW=imgRect.width/5;
@@ -705,6 +711,7 @@ function layout(){
   const pr=playfield.getBoundingClientRect();
   const ir=imgWrap.getBoundingClientRect();
   imgRect={left:ir.left-pr.left,top:ir.top-pr.top,width:ir.width,height:ir.height};
+  pfRect={left:pr.left,top:pr.top,width:pr.width,height:pr.height};
   screens.forEach((s,i)=>{
     const r=RECTS[i];
     s.glow.style.left=(imgRect.left+r.x*imgRect.width)+'px';
@@ -730,6 +737,7 @@ function placeBubble(s){
   s.el.style.width=slotW+'px';
   s.el.style.top=topY+'px';
   s.tail.style.transform='translateX(0px)';
+  s.rect={l:cx-slotW/2,t:topY,w:slotW,h:bh+tailH+12};
 }
 window.addEventListener('resize',layout);
 if(window.ResizeObserver){new ResizeObserver(()=>layout()).observe(playfield);}
@@ -910,15 +918,19 @@ function chipNode(iconId,deco){
   c.appendChild(ring);
   c.appendChild(makeIcon(iconId,'c-icon'));
   c._fg=fg;
+  c.dataset.tid=deco?'lev':iconId;
   return c;
 }
 function renderBubble(s){
   const o=s.order;
   const was=s.el.classList.contains('show');
+  /* 上一单的 320ms 隐藏定时器必须作废，否则它会在新气泡重绘后把气泡藏掉 */
+  clearTimeout(s.hideT);
   s.el.className='bubble'+(o?' show kind-'+o.kind:'');
+  s.clearUntil=0;
   s.chips.textContent='';
   if(!o)return;
-  o.remaining.forEach(tid=>s.chips.appendChild(chipNode(TOOL_BY_ID[tid].icon,false)));
+  o.remaining.forEach(tid=>{const cn=chipNode(TOOL_BY_ID[tid].icon,false);cn.dataset.tid=tid;s.chips.appendChild(cn);});
   if(o.mult>1)s.chips.appendChild(chipNode('i-lev',true));
   setChipSize(s);
   if(!was)s.el.classList.add('in');
@@ -927,8 +939,14 @@ function hideBubble(s,anim){
   if(anim){
     s.el.classList.add(anim);
     clearTimeout(s.hideT);
-    s.hideT=setTimeout(()=>{s.el.className='bubble';},320);
-  }else{s.el.className='bubble';}
+    s.hideT=setTimeout(()=>{s.el.className='bubble';s.clearUntil=0;},320);
+    /* 刚完成的订单在 320ms 消失动画期间仍算“有主”，落点不扣命 */
+    s.clearUntil=(anim==='pop')?(performance.now()+320):0;
+  }else{
+    clearTimeout(s.hideT);
+    s.el.className='bubble';
+    s.clearUntil=0;
+  }
 }
 function trySpawn(){
   const idle=screens.filter(s=>!s.order&&s.cool<=0);
@@ -985,6 +1003,7 @@ function completeOrder(s){
   const o=s.order,ratio=Math.max(0,o.remain/o.total);
   const pts=Math.round((60+90*ratio)*o.mult*DIFF);
   addScore(pts);doneCount++;
+  burstOrder+=2;   /* 每完成1单：闪电条 +2%，这部分不随时间回落 */
   if(o.mult>maxMult)maxMult=o.mult;
   floatAt(s.el,'+'+pts,null,'gold');
   sfx.good();
@@ -1009,6 +1028,7 @@ function timeoutOrder(s){
 function applyTool(toolId,si){
   if(state!=='play')return;
   const s=screens[si];
+  if(!s)return;
   if(toolId==='lev'){
     if(s.order&&s.order.remain>0.4){
       const o=s.order;
@@ -1016,14 +1036,18 @@ function applyTool(toolId,si){
       const old=o.mult;
       o.mult=(o.mult===1)?2:5;
       o.remain=o.remain*old/o.mult;
-      burst=Math.min(120,burst+(o.mult===2?26:34));
+      burstLev=Math.min(120,burstLev+(o.mult===2?26:34));
       renderBubble(s);
       floatAt(s.el,o.mult+'x',null,'gold');
       sfx.lever();
     }else{floatAt(s.el,null,'i-x','bad');}
     return;
   }
-  if(!s.order){wrongDrop(s);return;}
+  if(!s.order){
+    /* 订单刚结算完、.pop 消失动画还在 320ms 内：这一下落空不结算也不扣命 */
+    if(s.clearUntil&&performance.now()<s.clearUntil)return;
+    wrongDrop(s);return;
+  }
   const o=s.order;
   if(o.fake){
     if(toolId==='cancel'){completeOrder(s);}
@@ -1033,88 +1057,180 @@ function applyTool(toolId,si){
   const at=o.remaining.indexOf(toolId);
   if(at>=0){
     o.remaining.splice(at,1);
+    const cn=s.chips.querySelector('[data-tid="'+toolId+'"]');
+    if(cn)cn.remove();
     if(!o.remaining.length){completeOrder(s);}
-    else{renderBubble(s);sfx.step();}
+    else{sfx.step();}
   }else{wrongDrop(s);}
 }
 
 /* SECTION: drag-input */
 let drag=null;
+/* 按下点是否落在工具栏按钮上：决定这一次 pointerup 归谁结算（工具拖拽/点选 与 点屏幕 互斥） */
+let downOnTool=false;
 function killDrag(){
   if(drag&&drag.ghost)drag.ghost.remove();
   drag=null;
   document.querySelectorAll('.drag-ghost').forEach(g=>g.remove());
   screens.forEach(s=>{s.glow.classList.remove('on');s.el.classList.remove('hover');});
 }
+/* 命中测试：坐标一律是「视口坐标」（与 clientX/clientY 同一坐标系），
+   目标矩形每次都现取 getBoundingClientRect，因此窗口尺寸/HUD 高度/横竖屏/缩放/滚动
+   变化后自然就是新坐标，绝不使用旧缓存。null = 不在任何可投放目标上。
+
+   优先级（低的先让位）：
+     ① 气泡本体 .b-body + ±10 吸附环 —— 玩家压在看得见的气泡上，最高
+     ② 走廊内层：气泡底 → 本屏目标区顶之间、箭头两侧各 31px 的窄通道 ——
+        正是「气泡底到屏幕顶」那段原本会落空的区域；它最多只往相邻屏幕的目标区里
+        探 6% 宽（约 5~7px），再往里就归那张目标区，所以压在屏幕上仍算屏幕
+     ③ 屏幕目标区 .mglow —— 压在屏幕上就归这屏，绝不被任何隔壁走廊抢走
+     ④ 走廊外层：气泡宽度以内、内层之外的余量 —— 最低档，只用来填掉左右几 px 的落空缝
+   同一档里有多个屏时比「离谁的中心近」（气泡/走廊用气泡中心，屏幕区用屏幕中心）。
+   没有订单的屏不产生 ①②④，只剩 ③，所以不会凭空多出走廊判定（空屏照旧扣命）。 */
 function hitScreen(x,y){
+  if(typeof x!=='number'||typeof y!=='number'||!isFinite(x)||!isFinite(y))return null;
   const pr=playfield.getBoundingClientRect();
-  const px=x-pr.left,py=y-pr.top;
-  for(let i=0;i<5;i++){
-    const r=RECTS[i];
-    const rx=imgRect.left+r.x*imgRect.width,ry=imgRect.top+r.y*imgRect.height;
-    if(px>=rx&&px<=rx+r.w*imgRect.width&&py>=ry&&py<=ry+r.h*imgRect.height)return i;
+  pfRect={left:pr.left,top:pr.top,width:pr.width,height:pr.height};
+  /* 可投放范围 = 棋盘可见区域（#playfield 与画面 #imgWrap 的并集）。
+     极端横屏下 flex 会把 #playfield 压成 0 高、画面溢出，这里仍以「看得见的画面」为准。 */
+  const ir=imgWrap.getBoundingClientRect();
+  if(x<Math.min(pr.left,ir.left)||x>Math.max(pr.right,ir.right)||
+     y<Math.min(pr.top,ir.top)||y>Math.max(pr.bottom,ir.bottom))return null;
+  const grs=[];for(let k=0;k<glowEls.length;k++)grs.push(glowEls[k].getBoundingClientRect());
+  let best=null,bestTier=9,bestD=Infinity,i,br,gr,bcx,bcy,d,tier,k,gk,hallL,hallR;
+  for(i=0;i<screens.length;i++){
+    const s=screens[i];
+    gr=grs[i];
+    tier=9;d=Infinity;
+    if(s.order){
+      br=s.body.getBoundingClientRect();
+      if(br.width>0&&br.height>0){
+        bcx=br.left+br.width/2;bcy=br.top+br.height/2;
+        /* 内层通道：半宽 = min(31px, 半个气泡宽)，并被相邻目标区的边缘夹住
+           （最多探进去 6% 宽），这样窄屏/组合单都不会把隔壁屏幕的落点抢过来 */
+        hallL=bcx-Math.min(31,br.width/2);
+        hallR=bcx+Math.min(31,br.width/2);
+        for(k=0;k<grs.length;k++){
+          if(k===i)continue;
+          gk=grs[k];
+          if(gk.width<=0)continue;
+          if(gk.left>=bcx)hallR=Math.min(hallR,gk.left+gk.width*0.06);
+          else if(gk.right<=bcx)hallL=Math.max(hallL,gk.right-gk.width*0.06);
+        }
+        const inGap=(gr.height>0&&y>=br.bottom&&y<=gr.top);
+        const inBody=(x>=br.left-10&&x<=br.right+10&&y>=br.top-10&&y<=br.bottom+10);
+        const inCore=(inGap&&hallR>=hallL&&x>=hallL&&x<=hallR);
+        const inHall=(inGap&&x>=br.left&&x<=br.right);
+        const inGlow=(gr.width>0&&gr.height>0&&x>=gr.left&&x<=gr.right&&y>=gr.top&&y<=gr.bottom);
+        if(inBody){
+          /* ① 气泡本体 + ±10 吸附环 */
+          tier=1;d=Math.hypot(x-bcx,y-bcy);
+        }else if(inCore){
+          /* ② 走廊内层（箭头及两侧手抖） */
+          tier=2;d=Math.hypot(x-bcx,y-bcy);
+        }else if(inGlow){
+          /* ③ 屏幕目标区 */
+          tier=3;d=Math.hypot(x-(gr.left+gr.width/2),y-(gr.top+gr.height/2));
+        }else if(inHall){
+          /* ④ 走廊外层（只填缝，不抢任何目标区/气泡的点） */
+          tier=4;d=Math.hypot(x-bcx,y-bcy);
+        }
+      }
+    }
+    if(tier===9&&gr.width>0&&gr.height>0&&
+       x>=gr.left&&x<=gr.right&&y>=gr.top&&y<=gr.bottom){
+      /* 无订单的屏只剩这一条（空屏落点要按原规则扣命） */
+      tier=3;d=Math.hypot(x-(gr.left+gr.width/2),y-(gr.top+gr.height/2));
+    }
+    if(tier===9)continue;
+    if(best===null||tier<bestTier||(tier===bestTier&&d<bestD)){
+      bestTier=tier;bestD=d;best=i;
+    }
   }
-  for(const s of screens){
-    if(!s.order)continue;
-    const br=s.el.getBoundingClientRect();
-    if(x>=br.left-20&&x<=br.right+20&&y>=br.top-20&&y<=br.bottom+20)return s.idx;
+  return best;
+}
+function paintHover(si){
+  if(!drag)return;
+  if(drag.hover===si)return;
+  screens.forEach(s=>{
+    s.glow.classList.toggle('on',s.idx===si);
+    s.el.classList.toggle('hover',s.idx===si&&!!s.order);
+  });
+  drag.hover=si;
+}
+/* 拖拽中的唯一移动入口：幽灵图标同步跟手（不排队等 rAF，避免掉帧/节流滞后），
+   高亮与最终结算共用同一个 hitScreen 和同一套坐标。 */
+function moveDrag(x,y){
+  if(!drag)return;
+  drag.lx=x;drag.ly=y;
+  if(!drag.moved){
+    if(Math.hypot(x-drag.startX,y-drag.startY)<=6)return;
+    drag.moved=true;
+    const g=document.createElement('div');
+    g.className='drag-ghost';
+    g.appendChild(makeIcon(TOOL_BY_ID[drag.id].icon));
+    g.firstChild.style.width='44px';g.firstChild.style.height='44px';
+    document.body.appendChild(g);drag.ghost=g;
   }
-  return null;
+  if(drag.ghost)drag.ghost.style.transform='translate3d('+(x-22)+'px,'+(y-26)+'px,0)';
+  paintHover(hitScreen(x,y));
+}
+/* 结束拖拽的唯一出口：第一件事就是把 drag 置空，所以按钮 pointerup、window 兜底
+   pointerup、指针捕获/冒泡/pointer 兼容事件无论再来几次都不会二次结算。 */
+function finishDrag(e){
+  if(!drag||!e||e.pointerId!==drag.pid)return;
+  const d=drag;
+  drag=null;
+  if(d.ghost)d.ghost.remove();
+  document.querySelectorAll('.drag-ghost').forEach(g=>g.remove());
+  screens.forEach(s=>{s.glow.classList.remove('on');s.el.classList.remove('hover');});
+  try{
+    const t=e.target;
+    if(t&&t.releasePointerCapture&&t.hasPointerCapture&&e.pointerId!=null&&t.hasPointerCapture(e.pointerId))t.releasePointerCapture(e.pointerId);
+  }catch(err){}
+  if(!d.moved){setSelected(d.id);return;}
+  const x=(typeof e.clientX==='number')?e.clientX:d.lx;
+  const y=(typeof e.clientY==='number')?e.clientY:d.ly;
+  const si=hitScreen(x,y);   /* 松手点与高亮用的是同一个映射：高亮的屏 = 结算的屏 */
+  if(si!==null)applyTool(d.id,si);
 }
 toolBtns.forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     if(state!=='play'||drag)return;
+    if(e.isPrimary===false)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
     const id=b.dataset.tool;
     if(TOOLS[parseInt(b.dataset.idx,10)].stage>stage){floatAt(b,null,'i-lock','bad');return;}
     e.preventDefault();
     try{b.setPointerCapture(e.pointerId);}catch(err){}
-    drag={pid:e.pointerId,id,startX:e.clientX,startY:e.clientY,moved:false,ghost:null,hover:null};
+    drag={pid:e.pointerId,id,startX:e.clientX,startY:e.clientY,lx:e.clientX,ly:e.clientY,
+          moved:false,ghost:null,hover:null};
   });
   b.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.pid)return;
-    if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8){
-      drag.moved=true;
-      const g=document.createElement('div');
-      g.className='drag-ghost';
-      g.appendChild(makeIcon(TOOL_BY_ID[drag.id].icon));
-      g.firstChild.style.width='44px';g.firstChild.style.height='44px';
-      document.body.appendChild(g);drag.ghost=g;
-    }
-    if(drag.moved){
-      drag.ghost.style.left=e.clientX+'px';
-      drag.ghost.style.top=e.clientY+'px';
-      const si=hitScreen(e.clientX,e.clientY);
-      if(drag.hover!==si){
-        screens.forEach(s=>{
-          s.glow.classList.toggle('on',s.idx===si);
-          s.el.classList.toggle('hover',s.idx===si&&!!s.order);
-        });
-        drag.hover=si;
-      }
-    }
+    const evs=(e.getCoalescedEvents?e.getCoalescedEvents():null)||[e];
+    const last=evs.length?evs[evs.length-1]:e;
+    moveDrag(last.clientX,last.clientY);
   });
-  const endDrag=e=>{
-    if(!drag||e.pointerId!==drag.pid)return;
-    const d=drag;drag=null;
-    if(d.ghost)d.ghost.remove();
-    screens.forEach(s=>{s.glow.classList.remove('on');s.el.classList.remove('hover');});
-    if(d.moved){
-      const si=hitScreen(e.clientX,e.clientY);
-      if(si!==null)applyTool(d.id,si);
-    }else{setSelected(d.id);}
-  };
-  b.addEventListener('pointerup',endDrag);
+  b.addEventListener('pointerup',finishDrag);
   b.addEventListener('pointercancel',e=>{
     if(!drag||e.pointerId!==drag.pid)return;
     killDrag();
   });
 });
+/* 兜底：指针跑到按钮外/指针捕获丢失后松手，也按同一套逻辑结算，而且只结算一次 */
+window.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)finishDrag(e);});
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)killDrag();});
 playfield.addEventListener('pointerup',e=>{
   if(state!=='play'||drag)return;
   if(e.pointerType==='touch'&&e.isPrimary===false)return;
+  if(downOnTool)return;   /* 这次按下起于工具按钮：已由工具自己的 pointerup 结算，绝不重复 */
   const si=hitScreen(e.clientX,e.clientY);
   if(si!==null&&selected)applyTool(selected,si);
 });
+document.addEventListener('pointerdown',e=>{
+  downOnTool=!!(e.target&&e.target.closest&&e.target.closest('.tool'));
+},true);
 document.addEventListener('contextmenu',e=>{
   if(e.target.closest('.tool,#playfield'))e.preventDefault();
 });
@@ -1150,7 +1266,7 @@ function watchRewardedAd(){return Promise.resolve();}
 function doRevive(){
   reviveUsed=true;
   lives=1;renderLives();
-  burst=0;lastBurst=false;
+  burstLev=0;burstOrder=0;lastBurst=false;
   screens.forEach(s=>{s.order=null;s.cool=900;hideBubble(s,'fade');});
   $('ovRevive').classList.add('hidden');
   state='play';
@@ -1262,6 +1378,7 @@ function renderUser(){
 }
 function openBoard(from){
   boardReturn=from;
+  if(from==='ovOver')stopResult();
   cloudFetch();
   renderBoard();
   $(from).classList.add('hidden');
@@ -1302,7 +1419,7 @@ function saveKey(n){return 'dfy_save_'+n;}
 function saveGame(){
   if(state!=='play'&&state!=='pause'&&state!=='revive')return;
   try{
-    const data={v:1,score,lives,stage,burst,spawnT,runSec,doneCount,maxMult,lastBurst,
+    const data={v:1,score,lives,stage,burst:burstTotal(),burstLev,burstOrder,spawnT,runSec,doneCount,maxMult,lastBurst,
       DIFF,reviveUsed,revT,revReady,st:state,
       screens:screens.map(s=>({cool:s.cool,order:s.order?{
         kind:s.order.kind,mult:s.order.mult,steps:s.order.steps,
@@ -1317,13 +1434,19 @@ function refreshContinue(){
   $('btnContinue').classList.toggle('hidden',!hasSave());
 }
 function continueGame(){
-  killDrag();
+  killDrag();stopResult();
   let d=null;
   try{d=JSON.parse(localStorage.getItem(saveKey(curName))||'null');}catch(e){}
   if(!d||d.v!==1){clearSave();refreshContinue();return;}
   initAudio();
   score=d.score|0;lives=Math.max(1,d.lives|0);stage=Math.min(3,d.stage|0);
-  burst=d.burst||0;spawnT=d.spawnT||600;runSec=d.runSec||0;
+  /* 旧存档只有 burst：整段按「杠杆累积」恢复；新存档分别恢复两份进度 */
+  if(d.burstLev!=null||d.burstOrder!=null){
+    burstLev=Math.max(0,d.burstLev||0);burstOrder=Math.max(0,d.burstOrder||0);
+  }else{
+    burstLev=Math.max(0,d.burst||0);burstOrder=0;
+  }
+  spawnT=d.spawnT||600;runSec=d.runSec||0;
   doneCount=d.doneCount|0;maxMult=d.maxMult||1;lastBurst=!!d.lastBurst;
   DIFF=d.DIFF||1;reviveUsed=!!d.reviveUsed;revT=d.revT||0;revReady=!!d.revReady;
   selected=null;saveAcc=0;
@@ -1358,9 +1481,9 @@ function continueGame(){
 
 /* SECTION: game-flow */
 function startGame(){
-  killDrag();
+  killDrag();stopResult();
   initAudio();
-  score=0;lives=3;stage=0;burst=0;spawnT=500;runSec=0;
+  score=0;lives=3;stage=0;burstLev=0;burstOrder=0;spawnT=500;runSec=0;
   doneCount=0;maxMult=1;selected=null;lastBurst=false;reviveUsed=false;
   clearSave();refreshContinue();saveAcc=0;
   $('score').textContent='0';$('hudTime').textContent='0s';
@@ -1391,7 +1514,7 @@ function resumeGame(){
   $('ovPause').classList.add('hidden');
 }
 function goHome(){
-  killDrag();
+  killDrag();stopResult();
   saveGame();
   state='start';
   screens.forEach(s=>{s.order=null;s.cool=0;hideBubble(s,null);});
@@ -1406,11 +1529,23 @@ function goHome(){
   $('ovStart').classList.remove('hidden');
 }
 let resultToken=0;
-function playPunch(){if(muted)return;try{const a=new Audio('data:audio/mpeg;base64,'+AUDIO_DATA.punch);a.volume=0.55;a.play().catch(()=>{});}catch(e){}}
+const resultTimers=[];const resultVoices=[];let resultFinal=null;
+function regVoice(a){resultVoices.push(a);return{stop(){try{a.pause();}catch(e){}}};}
+function playPunch(){if(muted)return;try{const a=new Audio('data:audio/mpeg;base64,'+AUDIO_DATA.punch);a.volume=0.55;a.play().catch(()=>{});regVoice(a);}catch(e){}}
 function coinVoice(){
   if(muted)return{stop(){}};
   try{const a=new Audio('data:audio/mpeg;base64,'+AUDIO_DATA.coin);a.loop=true;a.volume=0.55;a.play().catch(()=>{});
-    return{stop(){try{a.pause();}catch(e){}}};}catch(e){return{stop(){}};}
+    return regVoice(a);}catch(e){return{stop(){}};}
+}
+function stopResult(){
+  resultToken++;
+  resultTimers.forEach(clearTimeout);resultTimers.length=0;
+  resultVoices.forEach(v=>{try{v.pause();}catch(e){}});resultVoices.length=0;
+  if(resultFinal){
+    resultFinal.forEach(f=>{f.el.textContent=String(f.v)+f.sfx;});
+    document.querySelectorAll('.go-stat').forEach(s=>{s.style.opacity='1';s.classList.remove('slam');});
+    resultFinal=null;
+  }
 }
 function gameOver(){
   killDrag();
@@ -1430,6 +1565,7 @@ function gameOver(){
   $('stScore').textContent='0';$('stBest').textContent='0';$('stDur').textContent='0s';
   $('newRecord').classList.toggle('on',isNew);
   $('ovOver').classList.remove('hidden');
+  stopResult();
   const token=++resultToken;
   const stats=Array.from(document.querySelectorAll('.go-stat'));
   stats.forEach(s=>{s.classList.remove('slam');s.style.opacity='0';});
@@ -1437,14 +1573,22 @@ function gameOver(){
   const starts=[0,0,0,0,1];
   const els=[$('stScore'),$('stBest'),$('stDur'),$('stDone'),$('stMult')];
   const suffix=['','','s','','x'];
+  resultFinal=els.map((el,i)=>({el,v:vals[i],sfx:suffix[i]}));
   const speed=2200;
   let finished=0;
-  const doneOne=()=>{finished++;if(finished===stats.length&&token===resultToken)playDream();};
+  const doneOne=()=>{finished++;
+    if(finished===stats.length&&token===resultToken&&!muted){
+      try{const a=new Audio('data:audio/mpeg;base64,'+AUDIO_DATA.dream);a.volume=0.55;a.play().catch(()=>{});regVoice(a);}catch(e){}
+    }};
+  const settle=i=>{els[i].textContent=String(vals[i])+suffix[i];
+    stats[i].style.opacity='1';stats[i].classList.remove('slam');doneOne();};
   stats.forEach((s,i)=>{
-    setTimeout(()=>{
+    const at=performance.now()+i*600;
+    resultTimers.push(setTimeout(()=>{
       if(token!==resultToken)return;
+      if(performance.now()-at>250){settle(i);return;}
       s.style.opacity='1';s.classList.add('slam');playPunch();buzz(35);
-      setTimeout(()=>{
+      resultTimers.push(setTimeout(()=>{
         if(token!==resultToken)return;
         els[i].textContent=String(starts[i])+suffix[i];
         if(vals[i]===starts[i]){doneOne();return;}
@@ -1458,8 +1602,8 @@ function gameOver(){
           else{cv.stop();doneOne();}
         };
         requestAnimationFrame(tick);
-      },500);
-    },i*600);
+      },500));
+    },i*600));
   });
 }
 
@@ -1495,12 +1639,18 @@ function update(dt){
       if(s.cool<=0)s.cool=0;
     }
   });
-  burst=Math.max(0,burst-3*dt);
-  if(burst>=100){burst=0;
+  /* 只有局内杠杆累积的那部分会回落；完成订单累积的 2%/单 永久保留 */
+  burstLev=Math.max(0,burstLev-3*dt);
+  if(burstTotal()>=100){
+    /* 满 100% 清零：两份进度一起归零，超出 100% 的部分同样作废 */
+    burstLev=0;burstOrder=0;
+    const bonus=BURST_BONUS[DIFF]||BURST_BONUS[1];
+    addScore(bonus);
+    floatAt($('scorePlaque'),'+'+bonus,null,'gold');
     if(lives<3){lives++;renderLives();floatAt($('burstWrap'),'+1', 'i-heart','good');sfx.unlock();}
     else floatAt($('burstWrap'),null,'i-heart','bad');
   }
-  $('burstFill').style.transform='scaleX('+Math.min(1,burst/100)+')';
+  $('burstFill').style.transform='scaleX('+Math.min(1,burstTotal()/100)+')';
   const pressure=Math.min(1,active*0.16+(active?urgSum/active:0)*0.65+(lives===1?0.15:0));
   const mood=pressure<0.35?'calm':(pressure<0.7?'tense':'panic');
   if(mood!==curMood){curMood=mood;imgWrap.dataset.mood=mood;}
