@@ -279,12 +279,14 @@ svg{display:block}
 .best-line svg{width:calc(var(--u)*22);height:calc(var(--u)*22)}
 .best-line .rice{width:calc(var(--u)*26);height:calc(var(--u)*26)}
 .go-stats{display:flex;gap:calc(var(--u)*8);align-items:center;flex-wrap:wrap;justify-content:center}
-.go-stat{display:flex;flex-direction:column;align-items:center;gap:4px;
+.go-stat{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;
   background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.55);
   border-radius:calc(var(--u)*20);padding:calc(var(--u)*8) calc(var(--u)*12)}
 .go-stat svg{width:calc(var(--u)*26);height:calc(var(--u)*26)}
 .go-stat .rice{width:calc(var(--u)*26);height:calc(var(--u)*26)}
-.go-stat .v{font-size:calc(var(--u)*19);font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+/* 指标数字不限长度：按位数缩字号，实在很长就换行，别把面板撑开 */
+.go-stat .v{font-size:calc(var(--u)*19);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;
+  max-width:100%;overflow-wrap:anywhere;line-height:1.15}
 #goIcon{width:calc(var(--u)*70);height:calc(var(--u)*70);filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #newRecord{display:none}
 #newRecord.on{display:flex;align-items:center;gap:6px;color:#7ef29a;font-weight:900;font-size:calc(var(--u)*16);
@@ -293,6 +295,8 @@ svg{display:block}
 @keyframes recPulse{from{transform:scale(1)}to{transform:scale(1.1)}}
 .btn-row{display:flex;gap:calc(var(--u)*14);align-items:center;justify-content:center;flex-wrap:wrap;flex:none}
 #btnContinue.hidden{display:none}
+/* 接入平台广告后，复活页不显示绿色复活按钮 */
+#btnRevive.hidden{display:none}
 #btnUser{position:absolute;top:calc(var(--u)*14);right:calc(var(--u)*14);z-index:85;width:calc(var(--u)*108);height:calc(var(--u)*108);border-radius:calc(var(--u)*34)}
 #btnUser svg{width:calc(var(--u)*54);height:calc(var(--u)*54)}
 #btnHelp{position:absolute;top:calc(var(--u)*14);left:calc(var(--u)*14);z-index:85;width:calc(var(--u)*108);height:calc(var(--u)*108);border-radius:calc(var(--u)*34)}
@@ -322,7 +326,10 @@ svg{display:block}
 .board-row .rk{width:calc(var(--u)*24);font-size:calc(var(--u)*17);font-weight:900;color:#ffd76a;text-align:center;flex:none}
 .board-row .nm{flex:1;min-width:0;text-align:left;font-size:calc(var(--u)*15);font-weight:900;color:#eaf2ff;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board-row .sc{font-size:calc(var(--u)*18);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;flex:none}
+.board-row .sc{font-size:calc(var(--u)*18);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;
+  flex:0 1 auto;min-width:0;max-width:46%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;text-align:right;
+  padding-left:calc(var(--u)*4);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.board-row .sc::-webkit-scrollbar{display:none}
 .board-row .rice{width:calc(var(--u)*24);height:calc(var(--u)*24);flex:none}
 .board-empty{display:flex;align-items:center;justify-content:center;gap:8px;color:#8fa2c9;padding:16px}
 .board-empty svg{width:26px;height:26px;opacity:.6}
@@ -331,6 +338,15 @@ svg{display:block}
   border:3px solid #fff;background:#fff;color:#22304f;
   font-size:16px;font-weight:900;text-align:center;outline:none;
 }
+/* 联网排行榜地址（选填）：不填就走内置公共频道 */
+#cloudInput{
+  width:100%;max-width:calc(var(--u)*220);padding:6px 10px;border-radius:calc(var(--u)*14);
+  border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#eaf2ff;
+  font-size:12px;font-weight:700;text-align:center;outline:none;
+}
+#cloudInput::placeholder{color:rgba(234,242,255,.55)}
+#deviceLine{font-size:11px;font-weight:700;color:rgba(234,242,255,.6)}
+#deviceLine b{color:#7ec8ff;letter-spacing:.5px}
 
 .user-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*8);width:100%}
 .user-box{
@@ -464,6 +480,8 @@ svg{display:block}
     <div class="panel plush">
       <svg style="width:56px;height:56px"><use href="#i-user"/></svg>
       <input id="nameInput" maxlength="8" autocomplete="off">
+      <div id="deviceLine">设备号 <b id="deviceId">-</b></div>
+      <input id="cloudInput" autocomplete="off" placeholder="联网排行榜地址（选填）">
       <div class="user-boxes">
         <div class="user-box" data-mode="1">
           <span class="ub-title">×1</span>
@@ -547,7 +565,7 @@ svg{display:block}
         <div class="go-stat"><svg><use href="#i-trophy"/></svg><span class="v" id="stBest">0</span><svg class="rice"><use href="#i-rice"/></svg></div>
         <div class="go-stat"><svg><use href="#i-clock"/></svg><span class="v" id="stDur">0s</span></div>
         <div class="go-stat"><svg><use href="#i-compliance"/></svg><span class="v" id="stDone">0</span></div>
-        <div class="go-stat"><svg><use href="#i-lev"/></svg><span class="v" id="stMult">1x</span></div>
+        <div class="go-stat"><svg><use href="#i-lev"/></svg><span class="v" id="stMult">0</span></div>
       </div>
       <div class="btn-row">
         <button class="big-btn" id="btnRetry" aria-label="retry"><svg><use href="#i-restart"/></svg></button>
@@ -641,49 +659,139 @@ const screens=bubbleEls.map((el,i)=>({
   body:el.querySelector('.b-body'),chips:el.querySelector('.b-chips'),tail:el.querySelector('.b-tail'),
   glow:glowEls[i]
 }));
-let state='start',score=0,lives=3,stage=0,burstLev=0,burstOrder=0,spawnT=600,runSec=0;
+let state='start',score=0,lives=3,stage=0,burstLev=0,burstOrder=0,burstFills=0,spawnT=600,runSec=0;
 let doneCount=0,maxMult=1,selected=null,curMood='calm',lastBurst=false;
 let DIFF=1,reviveUsed=false,revT=0,revReady=false;
-/* 闪电条 = 局内杠杆累积（会随时间回落）+ 完成订单累积（每完成1单 +2%，不回落） */
+/* 闪电条 = 局内杠杆累积（会随时间回落）+ 完成订单累积（每完成1单 +2%，不回落）
+   burstFills = 本局闪电条满的次数（结算页那个闪电指标） */
 function burstTotal(){return burstLev+burstOrder;}
+/* 数字不设长度上限：按位数自动缩小字号；排行榜里再长还可以横向拖动查看 */
+function fitNum(el,txt,base){
+  const t=String(txt),n=t.length,k=base||19;
+  el.textContent=t;
+  const f=n>20?k*0.42:n>15?k*0.56:n>11?k*0.72:n>8?k*0.86:k;
+  const v=(f===k)?'':'calc(var(--u)*'+f.toFixed(1)+')';
+  if(el._fs!==v){el._fs=v;el.style.fontSize=v;}
+}
+function paintScore(){fitNum($('score'),score,22);}
 let saveAcc=0;
-let muted=false,curName='玩家1',players={};
+let muted=false,curName='玩家1',players={},DEVICE_ID='';
+/* 设备绑定：一台设备只对应一个账号（排行榜按设备去重），名字只是显示名、允许重名 */
 try{
   muted=localStorage.getItem('dfy_mute')==='1';
   curName=localStorage.getItem('dfy_name')||'玩家1';
+  DEVICE_ID=localStorage.getItem('dfy_device')||'';
   players=JSON.parse(localStorage.getItem('dfy_players')||'null')||{};
 }catch(e){players={};}
 if(!players||typeof players!=='object')players={};
-try{
-  if(!Object.keys(players).length){
-    const old=JSON.parse(localStorage.getItem('dfy_board')||'[]');
-    const oldBest=parseInt(localStorage.getItem('dfy_best')||'0',10)||0;
-    if(Array.isArray(old)&&old.length){
-      old.sort((a,b)=>b.s-a.s);
-      players[curName]={best:{s:old[0].s,l:old[0].l||1,d:0,t:Date.now()},modes:{}};
-    }else if(oldBest>0){
-      players[curName]={best:{s:oldBest,l:1,d:0,t:Date.now()},modes:{}};
-    }
-  }
-}catch(e){}
-function ensurePlayer(n){
-  if(!players[n])players[n]={best:null,modes:{}};
-  if(!players[n].modes)players[n].modes={};
-  return players[n];
+if(!DEVICE_ID){
+  DEVICE_ID='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  try{localStorage.setItem('dfy_device',DEVICE_ID);}catch(e){}
 }
-ensurePlayer(curName);
+/* 旧版本按「名字」存账号，改个名字就会多出一个账号：这里把同一设备的历史账号合并成一个 */
+(function(){
+  let v2=false;
+  try{v2=localStorage.getItem('dfy_players_v2')==='1';}catch(e){}
+  if(v2&&players[DEVICE_ID])return;
+  const keys=Object.keys(players).filter(k=>players[k]&&players[k].best);
+  let base=null,baseName=curName;
+  keys.forEach(k=>{if(!base||cmpRun(players[k].best,base.best)<0){base=players[k];baseName=k;}});
+  if(players[curName]&&players[curName].best)baseName=curName;
+  const modes={};
+  keys.forEach(k=>{
+    const m=players[k].modes||{};
+    for(const d in m){
+      const t=modes[d]||{s:0,d:0,r:0};
+      t.s=Math.max(t.s,+m[d].s||0);
+      t.d=Math.max(t.d,+m[d].d||0);
+      if(m[d].r)t.r=t.r?Math.min(t.r,m[d].r):m[d].r;
+      modes[d]=t;
+    }
+  });
+  let best=base?base.best:null;
+  if(!best){
+    try{
+      const old=JSON.parse(localStorage.getItem('dfy_board')||'[]');
+      const oldBest=parseInt(localStorage.getItem('dfy_best')||'0',10)||0;
+      if(Array.isArray(old)&&old.length){old.sort((a,b)=>b.s-a.s);best={s:+old[0].s||0,l:old[0].l||1,d:0,t:Date.now()};}
+      else if(oldBest>0)best={s:oldBest,l:1,d:0,t:Date.now()};
+    }catch(e){}
+  }
+  players={};
+  players[DEVICE_ID]={name:baseName,best,modes};
+  try{localStorage.setItem('dfy_players_v2','1');}catch(e){}
+})();
+if(!players[DEVICE_ID])players[DEVICE_ID]={name:curName,best:null,modes:{}};
+else if(players[DEVICE_ID].name)curName=players[DEVICE_ID].name;
+function ensurePlayer(){
+  const p=players[DEVICE_ID];
+  if(!p.modes)p.modes={};
+  if(!p.name)p.name=curName;
+  return p;
+}
+ensurePlayer();
 function savePlayers(){
   try{
     localStorage.setItem('dfy_players',JSON.stringify(players));
     localStorage.setItem('dfy_name',curName);
+    localStorage.setItem('dfy_device',DEVICE_ID);
+    localStorage.setItem('dfy_players_v2','1');
   }catch(e){}
+}
+/* 排行榜每一行 = 一个设备账号；名字相同也算不同账号 */
+function boardEntries(){
+  if(globalBoard&&globalBoard.length)return globalBoard.slice(0,100);
+  return rankedPlayers().slice(0,100).map(id=>Object.assign({id,n:players[id].name},players[id].best));
+}
+function isMe(e){return !!e&&(e.id?e.id===DEVICE_ID:e.n===curName);}
+/* 假数据：真人成绩不足 100 位时补齐，让新玩家一进榜就有人气。
+   名字全由中文组成，分数在 1000~300000 之间散布；固定种子，每台设备看到的是同一批。
+   假数据只在显示时拼接，绝不写进缓存、也绝不上传。 */
+/* 假名字用网名 / 游戏名（全中文），不用真人姓名 */
+const FAKE_A=['追涨','杀跌','抄底','摸顶','满仓','空仓','割肉','打板','梭哈','加杠杆','平仓','爆仓','止损','止盈','看多','看空','韭菜','镰刀','飞鱼','鲸鱼','涨停','跌停','龙头','妖股','白马','牛市','熊市','猴市','慢牛','闪电','暴富','回本','翻倍','踏空','追高','接盘','站岗','吃面','躺平','熬夜','盯盘','摸鱼','鱼尾','风口','深水'];
+const FAKE_B=['之王','侠','大神','大师','小王子','达人','老哥','玩家','冠军','选手','一哥','传说','队长','军师','老手','小能手','本尊','大魔王','狂人','高手'];
+const FAKE_FULL=['韭菜盒子','深海大鲸鱼','摸鱼大师','躺平股神','闪电五连鞭','盯盘狗','熬夜冠军','命运操盘手','反向指标','情绪交易者','空仓看戏','满仓梭哈','追涨杀跌','涨停敢死队','割韭菜的人','风口上的猪','一夜暴富梦','稳健老哥','回本路上','吃面达人'];
+const FAKE_NAMES=(function(){
+  const used={},out=[];
+  const put=function(n){if(!used[n]&&out.length<100){used[n]=1;out.push(n);}};
+  FAKE_FULL.forEach(put);
+  for(let k=0;out.length<100&&k<800;k++)put(FAKE_A[(k*7+3)%FAKE_A.length]+FAKE_B[(k*11+5)%FAKE_B.length]);
+  for(let k=0;out.length<100&&k<800;k++)put(FAKE_A[(k*13+1)%FAKE_A.length]+FAKE_B[(k*17+7)%FAKE_B.length]);
+  for(let k=0;out.length<100;k++)out.push(FAKE_FULL[k%FAKE_FULL.length]);
+  return out;
+})();
+const FAKE_BOARD=(function(){
+  let seed=20261204;
+  const rnd=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const list=[];
+  for(let i=0;i<100;i++){
+    const t=i/99;
+    const base=1000+(300000-1000)*Math.pow(1-t,1.7);
+    const sc=Math.max(1000,Math.min(300000,Math.round(base*(1+(rnd()-0.5)*0.06))));
+    list.push({id:'fake'+i,n:FAKE_NAMES[i],s:sc,l:1+((rnd()*3)|0),d:30+((rnd()*3570)|0),t:Date.now()+i});
+  }
+  list.sort(function(a,b){return (b.s-a.s)||(a.id<b.id?-1:1);});
+  /* 分数去重：夹到 300000 上限后会有并列，压成严格递减，名次看起来更自然 */
+  for(let i=1;i<list.length;i++){if(list[i].s>=list[i-1].s)list[i].s=list[i-1].s-1;}
+  return list;
+})();
+function boardWithFakes(real){
+  real=real||[];
+  if(real.length>=100)return real.slice(0,100);
+  const need=100-real.length,pick=[];
+  for(let i=0;i<need;i++){
+    const idx=need===1?0:Math.round(i*(FAKE_BOARD.length-1)/(need-1));
+    pick.push(Object.assign({},FAKE_BOARD[idx]));
+  }
+  /* 真人成绩全部保留，假数据只填空位；排序仍按 分数→难度→时长→先来后到 */
+  return real.concat(pick).sort(cmpRun).slice(0,100);
 }
 function cmpRun(a,b){
   return (b.s-a.s)||(b.l-a.l)||(b.d-a.d)||(a.t-b.t);
 }
 function rankedPlayers(){
   return Object.keys(players)
-    .filter(n=>players[n].best)
+    .filter(id=>players[id]&&players[id].best)
     .sort((a,b)=>cmpRun(players[a].best,players[b].best));
 }
 let imgRect={left:0,top:0,width:0,height:0};
@@ -872,10 +980,10 @@ function renderPips(){
   Array.from($('stagePips').children).forEach((p,i)=>p.classList.toggle('on',i<=stage));
 }
 function renderBest(){
-  const p=players[curName];
+  const p=ensurePlayer();
   const v=p&&p.best?p.best.s:0;
-  $('hudBest').textContent=String(v);
-  $('startBest').textContent=String(v);
+  fitNum($('hudBest'),v,16);
+  fitNum($('startBest'),v,16);
 }
 
 /* SECTION: orders */
@@ -961,7 +1069,7 @@ function trySpawn(){
 /* SECTION: scoring & lives */
 function addScore(pts){
   score+=pts;
-  const el=$('score');el.textContent=String(score);
+  const el=$('score');paintScore();
   el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),130);
   while(stage<3&&score>=STAGES[stage+1].threshold){
     stage++;
@@ -1253,16 +1361,34 @@ document.addEventListener('keydown',e=>{
 });
 
 /* SECTION: revive */
+/* ===== 广告复活开关（AD-HOOK）=====
+   默认未接广告：倒计时归零后出现绿色复活按钮，点一下就复活（现状不变）。
+   接入平台激励视频（小红书 / 微信等）后：
+     1) 把 window.DFY_AD.enabled 置为 true（接入代码里设置，或直接改下面的 false）；
+     2) 进入复活页会调用 window.dfyRequestAdRevive()，由平台拉起自己的广告弹窗；
+     3) 广告开始播放时调用 window.dfyAdStart()（复活倒计时暂停）；
+     4) 按要求看完 → window.dfyAdReward()（复活）；没看完/关闭/失败 → window.dfyAdFail()（不复活，倒计时继续）。
+   接广告后复活页不再出现绿色复活按钮；倒计时归零直接进结算页，
+   只有平台回调 dfyAdReward() 才会复活——广告规则以平台方为准。 */
+const DFY_AD={enabled:false,playing:false};
+window.DFY_AD=DFY_AD;
+window.dfyAdStart=function(){DFY_AD.playing=true;};
+window.dfyAdReward=function(){DFY_AD.playing=false;if(state==='revive')doRevive();};
+window.dfyAdFail=function(){DFY_AD.playing=false;};
+function adMode(){return !!DFY_AD.enabled;}
 function openRevive(){
   state='revive';revT=REVIVE_SECONDS;revReady=false;
+  DFY_AD.playing=false;
   pauseBgm();
   $('revCount').textContent=String(REVIVE_SECONDS);
   $('revFg').style.strokeDashoffset='0';
   $('btnRevive').classList.add('disabled');
+  $('btnRevive').classList.toggle('hidden',adMode());
   $('ovRevive').classList.remove('hidden');
+  if(adMode()&&typeof window.dfyRequestAdRevive==='function'){
+    try{window.dfyRequestAdRevive();}catch(e){}
+  }
 }
-/* AD-HOOK: 接入激励视频广告时，把此函数替换为真实广告SDK调用并返回Promise（看完广告resolve） */
-function watchRewardedAd(){return Promise.resolve();}
 function doRevive(){
   reviveUsed=true;
   lives=1;renderLives();
@@ -1281,73 +1407,167 @@ function cancelRevive(){
 }
 $('btnRevive').addEventListener('click',()=>{
   if(!revReady||state!=='revive')return;
-  watchRewardedAd().then(doRevive);
+  if(adMode())return;   /* 接了广告：绿色按钮不复活，只认平台看完广告后的 dfyAdReward() */
+  doRevive();
 });
 $('ovRevive').addEventListener('pointerup',e=>{
   if(e.target===$('ovRevive'))cancelRevive();
 });
 
-/* SECTION: cloud-board */
-const CLOUD_DEFAULT='https://api.npoint.io/daf1b0a0c4e8b7d29f31';
-let cloudUrl='';
-try{cloudUrl=localStorage.getItem('dfy_cloud')||CLOUD_DEFAULT;}catch(e){cloudUrl=CLOUD_DEFAULT;}
-let globalBoard=null,cloudTimer=null;
+/* SECTION: cloud-board
+   跨设备同榜：两条通道，能通一条就能互相同榜。
+     ① 用户中心填了「联网排行榜地址」→ GET/PUT {board:[...]}（配项目里的 云函数-共享排行榜.js 用）
+     ② 没填 → 走内置公共频道：每局结束把本设备最好的一局发上去，进榜时拉最近 12 小时的全部成绩
+   本地永远缓存一张合并后的榜（dfy_board_cache）：断网也能看到上次的前 100 名。 */
+const NT_TOPIC_DEFAULT='dfy_board_q7m2x9';
+let ntTopic=NT_TOPIC_DEFAULT,cloudUrl='';
+try{
+  ntTopic=localStorage.getItem('dfy_board_topic')||NT_TOPIC_DEFAULT;
+  cloudUrl=localStorage.getItem('dfy_cloud')||'';
+}catch(e){}
+let globalBoard=[],cloudTimer=null,boardPoll=null,ntSince=0;
+try{
+  const cached=JSON.parse(localStorage.getItem('dfy_board_cache')||'null');
+  if(Array.isArray(cached))globalBoard=cached;
+}catch(e){}
+function boardKey(e){return e&&e.id?String(e.id):('n:'+(e&&e.n||''));}
+/* 并榜：一台设备一行，同一设备只留更好的一局；排序 分数↓ → 难度↓ → 时长↓ → 先来后到；只留前 100 */
+function mergeBoard(list){
+  const map={};
+  (globalBoard||[]).forEach(e=>{if(e&&typeof e.s==='number'&&typeof e.n==='string')map[boardKey(e)]=e;});
+  (list||[]).forEach(e=>{
+    if(!e||typeof e.s!=='number'||typeof e.n!=='string')return;
+    const k=boardKey(e);
+    if(!map[k])map[k]=e;
+    else{
+      map[k].n=e.n;   /* 改名立刻生效 */
+      if(cmpRun(e,map[k])<0)map[k]=Object.assign({},map[k],e);
+    }
+  });
+  globalBoard=Object.keys(map).map(k=>map[k]).sort(cmpRun).slice(0,100);
+  try{localStorage.setItem('dfy_board_cache',JSON.stringify(globalBoard));}catch(e){}
+  return globalBoard;
+}
+function refreshBoardIfOpen(){if(!$('ovBoard').classList.contains('hidden'))renderBoard();}
 function mergeEntry(list,e){
-  const i=list.findIndex(x=>x.n===e.n);
-  if(i<0)list.push(e);
-  else if(cmpRun(e,list[i])<0)list[i]=e;
+  /* 云函数通道：按设备 id 合并；旧数据没有 id 时才退回按名字（还要求分数一致） */
+  let i=-1;
+  if(e.id)i=list.findIndex(x=>x&&x.id===e.id);
+  if(i<0){
+    const legacy=list.findIndex(x=>x&&!x.id&&x.n===e.n&&(!e.id||+x.s===+e.s));
+    if(legacy>=0){list[legacy].id=e.id;i=legacy;}
+  }
+  if(i<0){list.push(e);list.sort(cmpRun);return list.slice(0,100);}
+  list[i].n=e.n;   /* 改名＝同一行换显示名，不会多出一行 */
+  if(cmpRun(e,list[i])<0)list[i]=Object.assign({},list[i],e);
   list.sort(cmpRun);
   return list.slice(0,100);
 }
 async function cloudFetch(){
-  if(!cloudUrl)return;
   try{
-    const r=await fetch(cloudUrl,{cache:'no-store'});
-    if(!r.ok)return;
-    const j=await r.json();
-    const list=Array.isArray(j)?j:(j&&Array.isArray(j.board)?j.board:null);
-    if(list){globalBoard=list.slice(0,100);if(!$('ovBoard').classList.contains('hidden'))renderBoard();}
-  }catch(e){}
+    if(cloudUrl){
+      const r=await fetch(cloudUrl,{cache:'no-store'});
+      if(!r.ok)return false;
+      const j=await r.json();
+      const list=Array.isArray(j)?j:(j&&Array.isArray(j.board)?j.board:null);
+      if(list)mergeBoard(list);
+    }else{
+      const since=ntSince||(Math.floor(Date.now()/1000)-43200);
+      const r=await fetch('https://ntfy.sh/'+encodeURIComponent(ntTopic)+'/json?poll=1&since='+since,{cache:'no-store'});
+      if(!r.ok)return false;
+      const txt=await r.text(),list=[];
+      txt.split('\n').forEach(line=>{
+        line=line.trim();if(!line)return;
+        try{
+          const m=JSON.parse(line);
+          if(!m||m.event!=='message'||!m.message)return;
+          if(m.time&&m.time>ntSince)ntSince=m.time;
+          const e=JSON.parse(m.message);
+          /* k:'snap' 是别的设备补发的整榜快照（分片），一条条并进来 */
+          if(e&&e.k==='snap'&&Array.isArray(e.d)){e.d.forEach(x=>list.push(x));}
+          else if(e&&typeof e.s==='number')list.push(e);
+        }catch(err){}
+      });
+      if(list.length)mergeBoard(list);
+      if(!ntSince)ntSince=Math.floor(Date.now()/1000);
+    }
+    refreshBoardIfOpen();
+    return true;
+  }catch(e){return false;}
 }
 async function cloudPush(entry){
-  if(!cloudUrl)return;
-  try{
-    let list=Array.isArray(globalBoard)?globalBoard.slice():[];
+  mergeBoard([entry]);refreshBoardIfOpen();
+  if(cloudUrl){
     try{
+      let list=[];
       const r=await fetch(cloudUrl,{cache:'no-store'});
       if(r.ok){const j=await r.json();const l=Array.isArray(j)?j:(j&&j.board);if(Array.isArray(l))list=l;}
+      list=mergeEntry(list,entry);
+      await fetch(cloudUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({board:list})});
+      mergeBoard(list);refreshBoardIfOpen();
     }catch(e){}
-    list=mergeEntry(list,entry);
-    await fetch(cloudUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({board:list})});
-    globalBoard=list;
-  }catch(e){}
+  }else{
+    try{
+      await fetch('https://ntfy.sh/'+encodeURIComponent(ntTopic),{
+        method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(entry)
+      });
+    }catch(e){}
+  }
+}
+/* 把本机缓存的整张榜补发回频道（分片，每片 <2KB）：别的设备就算错过前 12 小时也能把榜找回来。
+   每台设备最多 12 小时发一次，避免刷屏；有自建地址时不需要。 */
+function publishSnapshot(){
+  const arr=(globalBoard||[]).slice(0,100);
+  if(!arr.length)return;
+  const chunks=[];let cur=[],size=0;
+  arr.forEach(e=>{
+    const one=JSON.stringify(e);
+    if(cur.length&&size+one.length>1500){chunks.push(cur);cur=[];size=0;}
+    cur.push(e);size+=one.length+1;
+  });
+  if(cur.length)chunks.push(cur);
+  chunks.forEach((d,i)=>{
+    fetch('https://ntfy.sh/'+encodeURIComponent(ntTopic),{
+      method:'POST',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({k:'snap',p:i,q:chunks.length,d})
+    }).catch(()=>{});
+  });
+  try{localStorage.setItem('dfy_snap_at',String(Date.now()));}catch(e){}
+}
+function maybePublishSnapshot(){
+  if(cloudUrl)return;
+  let last=0;
+  try{last=+localStorage.getItem('dfy_snap_at')||0;}catch(e){}
+  if(Date.now()-last<12*3600*1000)return;
+  publishSnapshot();
 }
 function startCloudPoll(){
   if(cloudTimer)clearInterval(cloudTimer);
   cloudFetch();
-  cloudTimer=setInterval(()=>{if(!document.hidden)cloudFetch();},15000);
+  cloudTimer=setInterval(()=>{if(!document.hidden&&!boardPoll)cloudFetch();},20000);
+  setTimeout(maybePublishSnapshot,2500);
 }
 
 /* SECTION: board & user */
 function submitRun(){
   const dur=Math.floor(runSec);
   const entry={s:score,l:DIFF,d:dur,t:Date.now()};
-  const p=ensurePlayer(curName);
+  const p=ensurePlayer();
+  p.name=curName;
   if(!p.best||cmpRun(entry,p.best)<0)p.best=entry;
-  const rank=rankedPlayers().indexOf(curName)+1;
+  const ri=boardWithFakes(boardEntries()).findIndex(isMe);
+  const rank=ri<0?0:ri+1;
   const m=p.modes[DIFF]||{s:0,d:0,r:0};
   m.s=Math.max(m.s,score);
   m.d=Math.max(m.d,dur);
-  m.r=m.r?Math.min(m.r,rank):rank;
+  if(rank)m.r=m.r?Math.min(m.r,rank):rank;
   p.modes[DIFF]=m;
   savePlayers();
   return dur;
 }
 function renderBoard(){
   const listEl=$('boardList');listEl.textContent='';
-  let entries;
-  if(globalBoard&&globalBoard.length)entries=globalBoard.slice(0,100);
-  else entries=rankedPlayers().slice(0,100).map(n=>Object.assign({n},players[n].best));
+  let entries=boardWithFakes(boardEntries());
   if(!entries.length){
     const d=document.createElement('div');d.className='board-empty';
     d.appendChild(makeIcon('i-whale'));
@@ -1355,12 +1575,13 @@ function renderBoard(){
   }
   entries.forEach((e,i)=>{
     const row=document.createElement('div');
-    row.className='board-row'+(e.n===curName?' me':'');
+    row.className='board-row'+(isMe(e)?' me':'');
     const rk=document.createElement('span');rk.className='rk';rk.textContent=String(i+1);
     row.appendChild(rk);
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=e.n;
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=e.n||'玩家';
     row.appendChild(nm);
-    const sc=document.createElement('span');sc.className='sc';sc.textContent=String(e.s);
+    /* 分数不限长度：先按位数缩字号；还装不下就在格子里横向拖动查看，大白板位置不动 */
+    const sc=document.createElement('span');sc.className='sc';fitNum(sc,String(e.s),18);
     row.appendChild(sc);
     row.appendChild(makeIcon('i-rice','rice'));
     listEl.appendChild(row);
@@ -1368,23 +1589,28 @@ function renderBoard(){
 }
 function renderUser(){
   $('nameInput').value=curName;
-  const p=ensurePlayer(curName);
+  $('cloudInput').value=cloudUrl;
+  $('deviceId').textContent=DEVICE_ID;
+  const p=ensurePlayer();
   Array.from(document.querySelectorAll('.user-box')).forEach(box=>{
     const m=p.modes[box.dataset.mode]||{s:0,d:0,r:0};
-    box.querySelector('.ub-s').textContent=String(m.s);
-    box.querySelector('.ub-d').textContent=m.d+'s';
+    fitNum(box.querySelector('.ub-s'),m.s,18);
+    fitNum(box.querySelector('.ub-d'),m.d+'s',18);
     box.querySelector('.ub-r').textContent=m.r?String(m.r):'–';
   });
 }
 function openBoard(from){
   boardReturn=from;
   if(from==='ovOver')stopResult();
-  cloudFetch();
-  renderBoard();
+  renderBoard();          /* 先用本地缓存秒出榜 */
+  cloudFetch();           /* 再拉最新（4 秒轮询，实时更新） */
+  if(boardPoll)clearInterval(boardPoll);
+  boardPoll=setInterval(()=>{if(!document.hidden)cloudFetch();},4000);
   $(from).classList.add('hidden');
   $('ovBoard').classList.remove('hidden');
 }
 $('btnBoardClose').addEventListener('click',()=>{
+  if(boardPoll){clearInterval(boardPoll);boardPoll=null;}
   $('ovBoard').classList.add('hidden');
   $(boardReturn).classList.remove('hidden');
 });
@@ -1405,53 +1631,66 @@ $('btnHelpClose').addEventListener('click',()=>{
   $('ovHelp').classList.add('hidden');
   $('ovStart').classList.remove('hidden');
 });
+$('cloudInput').addEventListener('change',()=>{
+  cloudUrl=$('cloudInput').value.trim();
+  try{localStorage.setItem('dfy_cloud',cloudUrl);}catch(e){}
+  ntSince=0;
+  cloudFetch();
+});
 $('nameInput').addEventListener('change',()=>{
   let v=$('nameInput').value.trim().slice(0,8);
   if(!v)v='玩家1';
-  curName=v;
-  ensurePlayer(curName);
+  const p=ensurePlayer();
+  curName=v;p.name=v;   /* 改名只改本设备这个账号的显示名，不会在排行榜上多出一个账号 */
   savePlayers();
+  $('nameInput').value=v;
   renderBest();renderUser();refreshContinue();
+  if(p.best)cloudPush({id:DEVICE_ID,n:curName,s:p.best.s,l:p.best.l,d:p.best.d,t:p.best.t});
 });
 
 /* SECTION: save */
-function saveKey(n){return 'dfy_save_'+n;}
+/* 存档跟着设备账号走：改名不会丢进度 */
+function saveKey(){return 'dfy_save_'+DEVICE_ID;}
 function saveGame(){
   if(state!=='play'&&state!=='pause'&&state!=='revive')return;
   try{
-    const data={v:1,score,lives,stage,burst:burstTotal(),burstLev,burstOrder,spawnT,runSec,doneCount,maxMult,lastBurst,
+    const data={v:1,score,lives,stage,burst:burstTotal(),burstLev,burstOrder,burstFills,spawnT,runSec,doneCount,maxMult,lastBurst,
       DIFF,reviveUsed,revT,revReady,st:state,
       screens:screens.map(s=>({cool:s.cool,order:s.order?{
         kind:s.order.kind,mult:s.order.mult,steps:s.order.steps,
         remaining:s.order.remaining,total:s.order.total,remain:s.order.remain,
         fake:!!s.order.fake}:null}))};
-    localStorage.setItem(saveKey(curName),JSON.stringify(data));
+    localStorage.setItem(saveKey(),JSON.stringify(data));
   }catch(e){}
 }
-function clearSave(){try{localStorage.removeItem(saveKey(curName));}catch(e){}}
-function hasSave(){try{return !!localStorage.getItem(saveKey(curName));}catch(e){return false;}}
+function clearSave(){try{localStorage.removeItem(saveKey());}catch(e){}}
+function hasSave(){try{return !!localStorage.getItem(saveKey());}catch(e){return false;}}
 function refreshContinue(){
   $('btnContinue').classList.toggle('hidden',!hasSave());
 }
 function continueGame(){
   killDrag();stopResult();
   let d=null;
-  try{d=JSON.parse(localStorage.getItem(saveKey(curName))||'null');}catch(e){}
+  try{d=JSON.parse(localStorage.getItem(saveKey())||'null');}catch(e){}
   if(!d||d.v!==1){clearSave();refreshContinue();return;}
   initAudio();
-  score=d.score|0;lives=Math.max(1,d.lives|0);stage=Math.min(3,d.stage|0);
+  /* 分数/名次都不设上限：用 Number 解析，避免 |0 的 32 位截断 */
+  score=Math.max(0,Math.floor(Number(d.score)||0));
+  lives=Math.max(1,d.lives|0);stage=Math.min(3,d.stage|0);
   /* 旧存档只有 burst：整段按「杠杆累积」恢复；新存档分别恢复两份进度 */
   if(d.burstLev!=null||d.burstOrder!=null){
     burstLev=Math.max(0,d.burstLev||0);burstOrder=Math.max(0,d.burstOrder||0);
   }else{
     burstLev=Math.max(0,d.burst||0);burstOrder=0;
   }
+  burstFills=Math.max(0,Math.floor(Number(d.burstFills)||0));
   spawnT=d.spawnT||600;runSec=d.runSec||0;
-  doneCount=d.doneCount|0;maxMult=d.maxMult||1;lastBurst=!!d.lastBurst;
+  doneCount=Math.max(0,Math.floor(Number(d.doneCount)||0));
+  maxMult=d.maxMult||1;lastBurst=!!d.lastBurst;
   DIFF=d.DIFF||1;reviveUsed=!!d.reviveUsed;revT=d.revT||0;revReady=!!d.revReady;
   selected=null;saveAcc=0;
   document.querySelectorAll('.diff-btn').forEach(x=>x.classList.toggle('sel',parseInt(x.dataset.diff,10)===DIFF));
-  $('score').textContent=String(score);
+  paintScore();
   $('hudTime').textContent=Math.floor(runSec)+'s';
   renderLives();renderPips();renderToolbar(false);renderBest();
   toolBtns.forEach(b=>b.classList.remove('selected'));
@@ -1470,9 +1709,10 @@ function continueGame(){
   $('ovHelp').classList.add('hidden');
   layout();
   if(d.st==='revive'&&!reviveUsed){
-    state='revive';
+    state='revive';DFY_AD.playing=false;
     $('revCount').textContent=String(Math.max(0,Math.ceil(revT)));
     $('btnRevive').classList.toggle('disabled',!revReady);
+    $('btnRevive').classList.toggle('hidden',adMode());
     $('ovRevive').classList.remove('hidden');
   }else{
     state='play';playBgm('tense');
@@ -1483,10 +1723,10 @@ function continueGame(){
 function startGame(){
   killDrag();stopResult();
   initAudio();
-  score=0;lives=3;stage=0;burstLev=0;burstOrder=0;spawnT=500;runSec=0;
+  score=0;lives=3;stage=0;burstLev=0;burstOrder=0;burstFills=0;spawnT=500;runSec=0;
   doneCount=0;maxMult=1;selected=null;lastBurst=false;reviveUsed=false;
   clearSave();refreshContinue();saveAcc=0;
-  $('score').textContent='0';$('hudTime').textContent='0s';
+  paintScore();$('hudTime').textContent='0s';
   renderLives();renderPips();renderToolbar(false);renderBest();
   toolBtns.forEach(b=>b.classList.remove('selected'));
   screens.forEach(s=>{s.order=null;s.cool=0;hideBubble(s,null);});
@@ -1554,14 +1794,15 @@ function gameOver(){
   pauseBgm();
   sfx.over();buzz([120,60,120]);
   $('goIcon').querySelector('use').setAttribute('href','#i-skull');
-  const p=players[curName];
+  const p=ensurePlayer();
   const oldBest=p&&p.best?p.best.s:0;
   const dur=submitRun();
-  cloudPush({n:curName,s:players[curName].best.s,l:players[curName].best.l,d:players[curName].best.d,t:players[curName].best.t});
+  cloudPush({id:DEVICE_ID,n:curName,s:p.best.s,l:p.best.l,d:p.best.d,t:p.best.t});
+  setTimeout(maybePublishSnapshot,4000);
   const isNew=score>oldBest;
   renderBest();
   $('stDone').textContent='0';
-  $('stMult').textContent='1x';
+  $('stMult').textContent='0';
   $('stScore').textContent='0';$('stBest').textContent='0';$('stDur').textContent='0s';
   $('newRecord').classList.toggle('on',isNew);
   $('ovOver').classList.remove('hidden');
@@ -1569,10 +1810,11 @@ function gameOver(){
   const token=++resultToken;
   const stats=Array.from(document.querySelectorAll('.go-stat'));
   stats.forEach(s=>{s.classList.remove('slam');s.style.opacity='0';});
-  const vals=[score,players[curName].best.s,dur,doneCount,maxMult];
-  const starts=[0,0,0,0,1];
+  /* 第 5 个指标（闪电）＝本局闪电条满的次数，0 起算、无上限 */
+  const vals=[score,p.best.s,dur,doneCount,burstFills];
+  const starts=[0,0,0,0,0];
   const els=[$('stScore'),$('stBest'),$('stDur'),$('stDone'),$('stMult')];
-  const suffix=['','','s','','x'];
+  const suffix=['','','s','',''];
   resultFinal=els.map((el,i)=>({el,v:vals[i],sfx:suffix[i]}));
   const speed=2200;
   let finished=0;
@@ -1580,7 +1822,7 @@ function gameOver(){
     if(finished===stats.length&&token===resultToken&&!muted){
       try{const a=new Audio('data:audio/mpeg;base64,'+AUDIO_DATA.dream);a.volume=0.55;a.play().catch(()=>{});regVoice(a);}catch(e){}
     }};
-  const settle=i=>{els[i].textContent=String(vals[i])+suffix[i];
+  const settle=i=>{fitNum(els[i],String(vals[i])+suffix[i],19);
     stats[i].style.opacity='1';stats[i].classList.remove('slam');doneOne();};
   stats.forEach((s,i)=>{
     const at=performance.now()+i*600;
@@ -1590,14 +1832,15 @@ function gameOver(){
       s.style.opacity='1';s.classList.add('slam');playPunch();buzz(35);
       resultTimers.push(setTimeout(()=>{
         if(token!==resultToken)return;
-        els[i].textContent=String(starts[i])+suffix[i];
+        fitNum(els[i],String(starts[i])+suffix[i],19);
         if(vals[i]===starts[i]){doneOne();return;}
-        const d=Math.max(250,Math.abs(vals[i]-starts[i])/speed*1000);
+        /* 分数再大也只滚 1.8 秒，避免超大分数滚上几小时（数值本身不设上限） */
+        const d=Math.max(250,Math.min(1800,Math.abs(vals[i]-starts[i])/speed*1000));
         const cv=coinVoice();const t0=performance.now();
         const tick=(now)=>{
           if(token!==resultToken){cv.stop();return;}
           const q=Math.min(1,(now-t0)/d);
-          els[i].textContent=String(Math.round(starts[i]+(vals[i]-starts[i])*q))+suffix[i];
+          fitNum(els[i],String(Math.round(starts[i]+(vals[i]-starts[i])*q))+suffix[i],19);
           if(q<1)requestAnimationFrame(tick);
           else{cv.stop();doneOne();}
         };
@@ -1617,7 +1860,9 @@ function update(dt){
   else if(runSec>20&&Math.floor((runSec-20)/40)>Math.floor((prevSec-20)/40))playDream();
   saveAcc+=dt;
   if(saveAcc>=2){saveAcc=0;saveGame();}
-  $('hudTime').textContent=Math.floor(runSec)+'s';
+  const hudT=Math.floor(runSec)+'s',hudEl=$('hudTime');
+  /* 时长无上限：只在秒数变化时重排，位数变多自动缩字号 */
+  if(hudEl._last!==hudT){hudEl._last=hudT;fitNum(hudEl,hudT,16);}
   spawnT-=dt*1000;
   if(spawnT<=0){trySpawn();spawnT=cfg.interval*(0.7+Math.random()*0.6);}
   let active=0,urgSum=0;
@@ -1643,7 +1888,7 @@ function update(dt){
   burstLev=Math.max(0,burstLev-3*dt);
   if(burstTotal()>=100){
     /* 满 100% 清零：两份进度一起归零，超出 100% 的部分同样作废 */
-    burstLev=0;burstOrder=0;
+    burstLev=0;burstOrder=0;burstFills++;
     const bonus=BURST_BONUS[DIFF]||BURST_BONUS[1];
     addScore(bonus);
     floatAt($('scorePlaque'),'+'+bonus,null,'gold');
@@ -1659,10 +1904,18 @@ function frame(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   if(state==='play')update(dt);
   else if(state==='revive'){
-    revT-=dt;
+    if(!DFY_AD.playing)revT-=dt;   /* 广告播放中暂停复活倒计时 */
     $('revCount').textContent=String(Math.max(0,Math.ceil(revT)));
     $('revFg').style.strokeDashoffset=String(RING_C*(1-Math.max(0,revT)/REVIVE_SECONDS));
-    if(revT<=0&&!revReady){revReady=true;$('revCount').textContent='0';$('btnRevive').classList.remove('disabled');}
+    if(revT<=0){
+      if(adMode()){
+        /* 接了广告但没等到“看完”的回调：倒计时归零直接结算，绿色复活按钮不再出现 */
+        $('ovRevive').classList.add('hidden');
+        gameOver();
+      }else if(!revReady){
+        revReady=true;$('revCount').textContent='0';$('btnRevive').classList.remove('disabled');
+      }
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -1709,6 +1962,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',saveGame);
 window.addEventListener('beforeunload',saveGame);
 renderMute();renderLives();renderPips();renderToolbar(false);renderBest();refreshContinue();
+(function(){const me=players[DEVICE_ID];if(me&&me.best)mergeBoard([Object.assign({id:DEVICE_ID,n:me.name||curName},me.best)]);})();
 layout();startCloudPoll();
 </script>
 </body>
